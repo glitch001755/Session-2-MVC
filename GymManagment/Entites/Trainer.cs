@@ -4,7 +4,6 @@ namespace GymManagment.Entites
 {
     public class Trainer : GymUser
     {
-        public DateTime HireDate { get; set; }
         public Specialties Specialties { get; set; }
 
         //Relationship

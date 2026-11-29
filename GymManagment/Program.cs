@@ -1,3 +1,8 @@
+using GymManagment.Contexts;
+using GymManagment.Repositories.Classes;
+using GymManagment.Repositories.Interfaces;
+using Microsoft.EntityFrameworkCore;
+
 namespace GymManagment
 {
     public class Program
@@ -9,13 +14,20 @@ namespace GymManagment
             // Add services to the container.
             builder.Services.AddControllersWithViews();
 
+            builder.Services.AddDbContext<GymDbContext>(options =>
+            {
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+            });
+
+            builder.Services.AddScoped<IPlanRepository, PlanRepository>();
+            builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
 
