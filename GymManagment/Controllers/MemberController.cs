@@ -42,7 +42,6 @@ namespace GymManagment.Controllers
             if (!ModelState.IsValid) return View(model);
 
             var result = await _memberService.CreateMemberAsync(model, ct);
-
             if (result == false)
             {
                 ModelState.AddModelError("", "A Member can not be created");
@@ -50,6 +49,61 @@ namespace GymManagment.Controllers
             }
 
             TempData["SuccessMessage"] = "Member created successfully";
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id, CancellationToken ct)
+        {
+            var member = await _memberService.GetMemberToUpdateAsync(id, ct);
+            if (member is null)
+            {
+                TempData["ErrorMessage"] = "Member not found";
+                return RedirectToAction(nameof(Index));
+            }
+            return View(member);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit([FromRoute] int id, UpdateMemberViewModel model, CancellationToken ct)
+        {
+            if (!ModelState.IsValid) return View(model);
+
+            var result = await _memberService.UpdateMemberDetailsAsync(id, model, ct);
+            if (!result)
+            {
+                ModelState.AddModelError("", "No edits were saved");
+                return View(model);
+            }
+
+            TempData["SuccessMessage"] = "Member updated successfully";
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Delete(int id, CancellationToken ct)
+        {
+            var member = await _memberService.GetMemberDetailsAsync(id, ct);
+            if (member is null)
+            {
+                TempData["ErrorMessage"] = "Member not found";
+                return RedirectToAction(nameof(Index));
+            }
+            return View(member);
+        }
+
+        [HttpPost]
+        [ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken ct)
+        {
+            var result = await _memberService.RemoveMemberAsync(id, ct);
+            if (result)
+                TempData["SuccessMessage"] = "Member deleted successfully";
+            else
+                TempData["ErrorMessage"] = "Member could not be deleted";
+
             return RedirectToAction(nameof(Index));
         }
     }

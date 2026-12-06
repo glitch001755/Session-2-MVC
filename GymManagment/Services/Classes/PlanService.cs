@@ -53,10 +53,7 @@ namespace GymManagment.Services.Classes
             if (await HasCurrentMembershipAsync(id, ct))
                 return false;
 
-            plan.Description = model.Description;
-            plan.Price = model.Price;
-            plan.DurationDays = model.DurationDays;
-            plan.UpdatedAt = DateTime.Now;
+            _mapper.Map(model, plan);
 
             return await _planRepository.UpdateAsync(ct) > 0;
         }

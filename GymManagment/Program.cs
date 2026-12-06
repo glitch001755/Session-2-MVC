@@ -1,4 +1,5 @@
 using GymManagment.Contexts;
+using GymManagment.Extensions;
 using GymManagment.Profiles;
 using GymManagment.Repositories.Classes;
 using GymManagment.Repositories.Interfaces;
@@ -10,11 +11,10 @@ namespace GymManagment
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
             builder.Services.AddControllersWithViews();
 
             builder.Services.AddDbContext<GymDbContext>(options =>
@@ -24,9 +24,15 @@ namespace GymManagment
 
             builder.Services.AddScoped<IPlanRepository, PlanRepository>();
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+            builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
             builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
+            builder.Services.AddScoped<ISessionRepository, SessionRepository>();
+            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+
             builder.Services.AddScoped<IPlanService, PlanService>();
             builder.Services.AddScoped<IMemberService, MemberService>();
+            builder.Services.AddScoped<ITrainerService, TrainerService>();
+            builder.Services.AddScoped<IMembershipService, MembershipService>();
 
             builder.Services.AddAutoMapper(mapper =>
             {
@@ -35,7 +41,8 @@ namespace GymManagment
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
+            await app.MigrateAndSeedAsync();
+
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
@@ -44,7 +51,6 @@ namespace GymManagment
 
             app.UseHttpsRedirection();
             app.UseRouting();
-
             app.UseAuthorization();
 
             app.MapStaticAssets();
