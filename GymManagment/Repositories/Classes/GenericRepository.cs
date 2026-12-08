@@ -9,7 +9,7 @@ namespace GymManagment.Repositories.Classes
     public class GenericRepository<TEntity> : IGenericRepository<TEntity> where TEntity : BaseEntity
     {
         private readonly GymDbContext _dbContext;
-        private readonly DbSet<TEntity> Set;
+        protected readonly DbSet<TEntity> Set;
 
         public GenericRepository(GymDbContext dbContext)
         {
@@ -59,5 +59,9 @@ namespace GymManagment.Repositories.Classes
                 return 0;
             }
         }
+
+        public async Task<int> CountAsync(Expression<Func<TEntity, bool>>? predicate = null, CancellationToken ct = default)
+            => predicate is null ? await Set.CountAsync(ct) : await Set.CountAsync(predicate, ct);
+
     }
 }
