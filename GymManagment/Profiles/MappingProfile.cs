@@ -3,6 +3,7 @@ using GymManagment.Entites;
 using GymManagment.ViewModels.Members;
 using GymManagment.ViewModels.Membership;
 using GymManagment.ViewModels.Plans;
+using GymManagment.ViewModels.Sessions;
 using GymManagment.ViewModels.Trainers;
 
 namespace GymManagment.Profiles
@@ -15,6 +16,7 @@ namespace GymManagment.Profiles
             MapPlan();
             MapMembership();
             MapTrainer();
+            MapSession();
         }
 
         private void MapMember()
@@ -117,6 +119,32 @@ namespace GymManagment.Profiles
                     dest.UpdatedAt = DateTime.Now;
                 })
                 .ForMember(dest => dest.Name, opt => opt.Ignore());
+        }
+        private void MapSession()
+        {
+            CreateMap<Session, SessionViewModel>()
+                .ForMember(dest => dest.TrainerName, opt => opt.MapFrom(src => src.Trainer.Name))
+                .ForMember(dest => dest.Status, opt => opt.MapFrom(src => GetSessionStatus(src.StartDate, src.EndDate)));
+
+            CreateMap<Session, SessionDetailsViewModel>()
+                .ForMember(dest => dest.TrainerName, opt => opt.MapFrom(src => src.Trainer.Name))
+                .ForMember(dest => dest.Status, opt => opt.MapFrom(src => GetSessionStatus(src.StartDate, src.EndDate)));
+
+            CreateMap<Trainer, TrainerDropdownViewModel>();
+            CreateMap<CreateSessionViewModel, Session>();
+
+            CreateMap<Session, UpdateSessionViewModel>().ReverseMap();
+
+            CreateMap<Session, DeleteSessionViewModel>()
+                .ForMember(dest => dest.TrainerName, opt => opt.MapFrom(src => src.Trainer.Name));
+        }
+
+        private static string GetSessionStatus(DateTime startDate, DateTime endDate)
+        {
+            var now = DateTime.Now;
+            if (now < startDate) return "Upcoming";
+            if (now >= startDate && now < endDate) return "Ongoing";
+            return "Completed";
         }
     }
 }
